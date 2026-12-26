@@ -103,7 +103,7 @@ void HttpSource::answered(int status, const std::string& body) {
   } else {
     const std::string why = (good ? what + ": not JSON" : http) + r.hint;
     // a 401 here is the second one: the server does not take the login it was just given
-    if (!r.optional) return fail(status == 401 ? Fault::LoginRejected : Fault::Unexpected, why);
+    if (!r.optional && !(status == 403 && mayBeForbidden(r.path))) return fail(status == 401 ? Fault::LoginRejected : Fault::Unexpected, why);
     leftOut_ += (leftOut_.empty() ? "" : "; ") + why;
   }
   if (!reading() || !queue_.empty()) return;
